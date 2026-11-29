@@ -29,7 +29,7 @@ if (opt('--times')) times = opt('--times').split(',').map(Number);
 else { const f = Number(opt('--frac', 0.6)); times = nar.map((s) => s.t0 + (s.t1 - s.t0) * f); }
 // Aquece o estado (algumas animações dependem de quadros anteriores só visualmente, não de estado)
 for (let i = 0; i < times.length; i++) {
-  const url = await page.evaluate((t) => window.renderAt(t), times[i]);
+  const url = await page.evaluate(([t, h]) => window.renderAt(t, h), [times[i], args.includes('--sem-rotulos')]);
   fs.writeFileSync(path.join(outDir, `${String(i).padStart(3, '0')}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
 }
 await browser.close(); server.close();
