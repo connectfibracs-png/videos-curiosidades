@@ -94,7 +94,9 @@ const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-fr
   '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', raw], { stdio: ['pipe', 'inherit', 'inherit'] });
 const t0 = Date.now();
 for (let f = 0; f < total; f++) {
-  const url = await page.evaluate((t) => window.renderAt(t), timeMap(f / FPS));
+  const endCta = ctaWindows.find((w) => w.kind === 'fim');
+  const hide = !!endCta && f / FPS >= endCta.start - 0.2;
+  const url = await page.evaluate(([t, h]) => window.renderAt(t, h), [timeMap(f / FPS), hide]);
   const buf = Buffer.from(url.split(',')[1], 'base64');
   if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
   if (f % 30 === 0) process.stdout.write(`\rquadro ${f}/${total}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);

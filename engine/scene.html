@@ -39,9 +39,10 @@ const scene = await mod.build(THREE, world);
 window.DURATION = scene.duration;
 window.NARRATION = mod.narration || [];
 window.CTA_AFTER = mod.ctaAfter ?? null;
-window.renderAt = (t) => {
+window.renderAt = (t, hideLabels = false) => {
   scene.update(t);
   world.updateLabels(t);
+  if (hideLabels) world.labels.forEach((l) => (l.sprite.visible = false));
   renderer.render(world.scene, world.camera);
   return renderer.domElement.toDataURL('image/jpeg', 0.93);
 };
