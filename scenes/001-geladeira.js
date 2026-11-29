@@ -292,7 +292,7 @@ export async function build(THREE, world) {
   world.pill('CFC', A([E.x - 2.2, E.y + 3.6, E.z]), at(24, 0.15), at(25));
   world.concept('BURACO', A([E.x, E.y + 4.6, E.z]), at(24, 0.65), at(25));
   world.concept('ISOBUTANO', A([L.x - 0.5, L.y + 3.0, L.z]), at(25, 0.3), at(26));
-  world.concept('ESQUENTA', A([2.3, 3.0, 1.6]), at(27, 0.75), at(28));
+  world.concept('ESQUENTA', A([0.9, 3.6, 0.2]), at(27, 0.75), at(28));
   world.concept('BRASIL', A([0, 9, 0]), at(28, 0.55), at(29));
   world.pill('GELADEIRA', A([0, 3.75, 0.4]), at(29, 0.2), at(30));
 
@@ -325,7 +325,7 @@ export async function build(THREE, world) {
     [[E.x, E.y + 2, E.z + 15], [E.x, E.y + 0.8, E.z], [E.x + 3, E.y + 3, E.z + 13], [E.x, E.y + 1, E.z]],
     [[L.x + 1.5, L.y + 1.2, L.z + 4.5], [L.x - 0.6, L.y + 1.4, L.z], [L.x + 0.6, L.y + 1.4, L.z + 4.0], [L.x - 0.6, L.y + 1.5, L.z]],
     [[4.8, 3.2, 7.2], [-0.4, 1.5, 0], [3.8, 2.8, 6.2], [-0.2, 1.5, 0]],
-    [[6.2, 2.6, 0.6], [0.6, 1.5, 0], [6.6, 3.0, 1.8], [0.6, 1.6, 0]],
+    [[6.4, 2.6, 1.0], [1.2, 1.5, 0.5], [6.8, 3.0, 2.2], [1.2, 1.6, 0.5]],
     [[7, 8, 14], [0, 0.5, 0], [26, 40, 52], [0, 0, 0]],
     [[3.1, 2.6, 6.9], [0, 1.7, 0], [2.4, 2.4, 5.6], [0, 1.75, 0]],
   ];

@@ -126,4 +126,19 @@ ffArgs.push('-vf', vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-p
 if (audio) ffArgs.push('-af', 'loudnorm=I=-14:TP=-1.5:LRA=9,apad', '-c:a', 'aac', '-b:a', '192k', '-shortest');
 ffArgs.push('-movflags', '+faststart', final);
 await new Promise((res, rej) => spawn('ffmpeg', ffArgs, { stdio: 'inherit' }).on('close', (c) => (c ? rej(new Error('ffmpeg ' + c)) : res())));
+// 5) Volume no padrão das redes (-14 LUFS): mede e corrige o ganho se precisar
+if (audio) {
+  const r = spawn('ffmpeg', ['-hide_banner', '-i', final, '-af', 'ebur128', '-f', 'null', '-']);
+  let err = ''; r.stderr.on('data', (d) => (err += d));
+  await new Promise((res) => r.on('close', res));
+  const m = [...err.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1);
+  const I = m ? Number(m[1]) : null;
+  if (I !== null && Math.abs(I + 14) > 0.5) {
+    const gain = (-14 - I).toFixed(1);
+    const tmp = final.replace(/\.mp4$/, '.tmp.mp4');
+    await new Promise((res, rej) => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-i', final, '-c:v', 'copy', '-af', `volume=${gain}dB,alimiter=limit=0.89`, '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', tmp], { stdio: 'inherit' }).on('close', (c) => (c ? rej(new Error('ffmpeg ' + c)) : res())));
+    fs.renameSync(tmp, final);
+    console.log(`volume: ${I} LUFS -> ajustado ${gain} dB`);
+  } else console.log(`volume: ${I} LUFS (ok)`);
+}
 console.log('pronto:', final);
