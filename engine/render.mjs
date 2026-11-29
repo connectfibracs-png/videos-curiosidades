@@ -94,8 +94,9 @@ const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-fr
   '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', raw], { stdio: ['pipe', 'inherit', 'inherit'] });
 const t0 = Date.now();
 for (let f = 0; f < total; f++) {
-  const endCta = ctaWindows.find((w) => w.kind === 'fim');
-  const hide = !!endCta && f / FPS >= endCta.start - 0.2;
+  // rótulos 3D somem enquanto um cartão de "siga" está na tela (meio: até 1.2 s depois da fala)
+  const tt = f / FPS;
+  const hide = ctaWindows.some((w) => tt >= w.start - 0.2 && (w.kind === 'fim' || tt <= w.end + 1.2));
   const url = await page.evaluate(([t, h]) => window.renderAt(t, h), [timeMap(f / FPS), hide]);
   const buf = Buffer.from(url.split(',')[1], 'base64');
   if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
