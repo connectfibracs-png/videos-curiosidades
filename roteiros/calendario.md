@@ -6,7 +6,7 @@ Postagem diária às 19h. Status: `rascunho` → `roteiro ok` → `vídeo ok` �
 |---|------|------|--------|-----------|--------|
 | 001 | 29/11 | Geladeira | "Encosta a mão atrás da sua geladeira. Tá quente." | Casa | vídeo ok |
 | 002 | 30/11 | Costela de vaca na estrada de chão | "Ninguém construiu essas ondas. Foram os carros. Um por um." | Brasil | vídeo ok |
-| 003 | 01/12 | Chuveiro elétrico | "A água passa encostada num fio ligado na tomada. E você não leva choque." | Casa | rascunho |
+| 003 | 01/12 | Chuveiro elétrico | "A água passa encostada num fio ligado na tomada. E você não leva choque." | Casa | vídeo ok |
 | 004 | 02/12 | Elevador | "Esse cabo arrebentou. E o elevador não caiu um centímetro." | Cidade | rascunho |
 | 005 | 03/12 | Panela de pressão | "Feijão em 30 minutos. Sem ela, mais de 2 horas." | Cozinha | rascunho |
 | 006 | 04/12 | Descarga | "Você aperta um botão e 6 litros somem em segundos." | Casa | rascunho |
