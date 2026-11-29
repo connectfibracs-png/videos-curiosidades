@@ -123,7 +123,7 @@ const vf = `subtitles=${assFile}:fontsdir=${fontsDir}`;
 const ffArgs = ['-y', '-loglevel', 'error', '-i', raw];
 if (audio) ffArgs.push('-i', audio);
 ffArgs.push('-vf', vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(FPS));
-if (audio) ffArgs.push('-af', 'apad', '-c:a', 'aac', '-b:a', '192k', '-shortest');
+if (audio) ffArgs.push('-af', 'loudnorm=I=-14:TP=-1.5:LRA=9,apad', '-c:a', 'aac', '-b:a', '192k', '-shortest');
 ffArgs.push('-movflags', '+faststart', final);
 await new Promise((res, rej) => spawn('ffmpeg', ffArgs, { stdio: 'inherit' }).on('close', (c) => (c ? rej(new Error('ffmpeg ' + c)) : res())));
 console.log('pronto:', final);

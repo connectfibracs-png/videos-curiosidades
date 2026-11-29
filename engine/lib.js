@@ -14,7 +14,8 @@ export function makeWorld(THREE, W, H) {
     cols.push(c.r, c.g, c.b);
   }
   skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-  scene.add(new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false })));
+  const sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }));
+  scene.add(sky);
   scene.fog = new THREE.Fog('#cfe6f7', 60, 180);
 
   scene.add(new THREE.HemisphereLight('#ffffff', '#b9a27c', 1.4));
@@ -29,7 +30,8 @@ export function makeWorld(THREE, W, H) {
 
   const labels = [];
   const world = {
-    scene, camera, sun, labels,
+    scene, camera, sun, labels, sky,
+    anchorAt(p) { const o = new THREE.Object3D(); o.position.set(...p); scene.add(o); return o; },
     mat: (color, opts = {}) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85, metalness: 0, ...opts }),
     // Malha com sombra
     mesh(geo, material, parent = scene) {
@@ -47,6 +49,7 @@ export function makeWorld(THREE, W, H) {
       return addLabel(THREE, world, 'concept', text, anchor, t0, t1, offset);
     },
     updateLabels(t) {
+      sky.position.copy(camera.position);
       for (const l of labels) {
         const pop = popIn(t - l.t0, 0.35) * (1 - smooth(clamp01((t - (l.t1 - 0.25)) / 0.25)));
         l.sprite.visible = pop > 0.001;
@@ -125,7 +128,7 @@ export function cameraTrack(THREE, camera, keys) {
     let i = 0;
     while (i < ks.length - 2 && t > ks[i + 1].t) i++;
     const a = ks[i], b = ks[Math.min(i + 1, ks.length - 1)];
-    const x = b.t > a.t ? easeInOut((t - a.t) / (b.t - a.t)) : 1;
+    const x = b.cut ? (t >= b.t ? 1 : 0) : (b.t > a.t ? (a.linear ? clamp01((t - a.t) / (b.t - a.t)) : easeInOut((t - a.t) / (b.t - a.t))) : 1);
     const p = a.p.clone().lerp(b.p, x);
     const l = a.l.clone().lerp(b.l, x);
     p.x += Math.sin(t * 0.9) * 0.05; p.y += Math.sin(t * 1.3) * 0.04;
