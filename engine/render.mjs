@@ -1,0 +1,113 @@
+// Uso: node engine/render.mjs <cena> [--fps 30] [--audio narracao.mp3] [--words words.json] [--preview]
+// Renderiza a cena 3D quadro a quadro (Chromium headless) -> ffmpeg -> legenda palavra a palavra (ASS).
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { chromium } from 'playwright';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const args = process.argv.slice(2);
+const sceneName = args[0];
+const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const FPS = Number(opt('--fps', 30));
+const audio = opt('--audio', null);
+const wordsFile = opt('--words', null);
+const preview = args.includes('--preview');
+const outDir = path.join(ROOT, 'out', sceneName);
+fs.mkdirSync(outDir, { recursive: true });
+
+// Servidor estático simples
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.ttf': 'font/ttf', '.json': 'application/json' };
+const server = http.createServer((req, res) => {
+  const p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream' });
+  fs.createReadStream(p).pipe(res);
+}).listen(0);
+const port = server.address().port;
+
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+page.on('console', (m) => { if (m.type() === 'error') console.error('[page]', m.text()); });
+page.on('pageerror', (e) => console.error('[page error]', e.message));
+await page.goto(`http://localhost:${port}/engine/scene.html?scene=${sceneName}`);
+await page.waitForFunction(() => window.READY === true, null, { timeout: 60000 });
+const duration = await page.evaluate(() => window.DURATION);
+const narration = await page.evaluate(() => window.NARRATION);
+
+// 1) Vídeo sem legenda
+const raw = path.join(outDir, 'raw.mp4');
+const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
+  '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', raw], { stdio: ['pipe', 'inherit', 'inherit'] });
+const total = Math.ceil(duration * FPS);
+const t0 = Date.now();
+for (let f = 0; f < total; f++) {
+  const url = await page.evaluate((t) => window.renderAt(t), f / FPS);
+  const buf = Buffer.from(url.split(',')[1], 'base64');
+  if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+  if (f % 30 === 0) process.stdout.write(`\rquadro ${f}/${total}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
+}
+ff.stdin.end();
+await new Promise((r) => ff.on('close', r));
+console.log(`\nrender ok em ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+await browser.close();
+server.close();
+
+// 2) Palavras com tempo: do arquivo (vindo do TTS) ou estimadas pela narração da cena
+let words;
+if (wordsFile) {
+  words = JSON.parse(fs.readFileSync(wordsFile, 'utf8'));
+} else {
+  words = [];
+  for (const seg of narration) {
+    const ws = seg.text.split(/\s+/);
+    const weights = ws.map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').length + 2);
+    const sum = weights.reduce((a, b) => a + b, 0);
+    let t = seg.t0;
+    ws.forEach((w, i) => {
+      const d = (seg.t1 - seg.t0) * weights[i] / sum;
+      const clean = w.replace(/[.,!?;:]/g, '');
+      words.push({ word: clean, start: t, end: t + d, hl: (seg.hl || []).includes(clean.toLowerCase()) });
+      t += d;
+    });
+  }
+}
+fs.writeFileSync(path.join(outDir, 'words.json'), JSON.stringify(words, null, 1));
+
+// 3) Legenda ASS: uma palavra por vez, centro da tela, pop-in, palavra-chave em amarelo
+const ts = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = (s % 60).toFixed(2).padStart(5, '0'); return `${h}:${String(m).padStart(2, '0')}:${x}`; };
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+let ass = `[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: W,Montserrat Thin ExtraBold,104,&H00FFFFFF,&H00FFFFFF,&H00141414,&H64000000,0,0,0,0,100,100,0,0,1,9,3,5,40,40,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+for (let i = 0; i < words.length; i++) {
+  const w = words[i];
+  const end = i + 1 < words.length ? Math.min(words[i + 1].start, w.end + 0.6) : w.end + 0.4;
+  const color = w.hl ? '\\c&H1FD2FF&' : '';
+  ass += `Dialogue: 0,${ts(w.start)},${ts(Math.max(end, w.start + 0.12))},W,,0,0,0,,{\\pos(540,1180)${color}\\fscx70\\fscy70\\t(0,90,\\fscx108\\fscy108)\\t(90,150,\\fscx100\\fscy100)}${cap(w.word)}\n`;
+}
+const assFile = path.join(outDir, 'legenda.ass');
+fs.writeFileSync(assFile, ass);
+
+// 4) Final: legenda queimada + áudio (se houver)
+const final = path.join(outDir, `${sceneName}.mp4`);
+const fontsDir = path.join(ROOT, 'assets', 'fonts');
+const vf = `subtitles=${assFile}:fontsdir=${fontsDir}`;
+const ffArgs = ['-y', '-loglevel', 'error', '-i', raw];
+if (audio) ffArgs.push('-i', audio);
+ffArgs.push('-vf', vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(FPS));
+if (audio) ffArgs.push('-c:a', 'aac', '-b:a', '192k', '-shortest');
+ffArgs.push('-movflags', '+faststart', final);
+await new Promise((res, rej) => spawn('ffmpeg', ffArgs, { stdio: 'inherit' }).on('close', (c) => (c ? rej(new Error('ffmpeg ' + c)) : res())));
+console.log('pronto:', final);
