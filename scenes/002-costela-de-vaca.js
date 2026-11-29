@@ -31,6 +31,7 @@ const LINES = [
   ['Mas é só os carros voltarem, que a primeira pedrinha faz a roda pular outra vez.'],
   ['Você não foi mal feita. Você é uma estrada de chão.', ['chão']],
 ];
+export const ctaAfter = 11; // depois da vaca
 export const narration = LINES.map(([text, hl], i) => ({ text, hl: hl || [], t0: at(i), t1: at(i, 0.95) }));
 
 export async function build(THREE, world) {

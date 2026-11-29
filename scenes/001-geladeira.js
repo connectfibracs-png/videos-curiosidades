@@ -38,6 +38,7 @@ const LINES = [
   ['Você não fabrica frio. Você é uma bomba de calor que trabalha o dia inteiro, em quase todas as casas do Brasil.'],
   ['Você é uma geladeira.', ['geladeira']],
 ];
+export const ctaAfter = 15; // depois do evaporador
 export const narration = LINES.map(([text, hl], i) => ({ text, hl: hl || [], t0: at(i), t1: at(i, 0.95) }));
 
 export async function build(THREE, world) {

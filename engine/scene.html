@@ -38,6 +38,7 @@ const scene = await mod.build(THREE, world);
 
 window.DURATION = scene.duration;
 window.NARRATION = mod.narration || [];
+window.CTA_AFTER = mod.ctaAfter ?? null;
 window.renderAt = (t) => {
   scene.update(t);
   world.updateLabels(t);

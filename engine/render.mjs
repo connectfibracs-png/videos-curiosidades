@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import { narrate } from './tts.mjs';
+import { ctaEvents, ctaHeader } from './cta.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const args = process.argv.slice(2);
@@ -36,17 +37,32 @@ await page.goto(`http://localhost:${port}/engine/scene.html?scene=${sceneName}`)
 await page.waitForFunction(() => window.READY === true, null, { timeout: 60000 });
 const duration = await page.evaluate(() => window.DURATION);
 const narration = await page.evaluate(() => window.NARRATION);
+const ctaAfter = await page.evaluate(() => window.CTA_AFTER);
+const noCta = args.includes('--sem-cta');
+// Falas de "siga o perfil": uma no meio (depois da frase ctaAfter) e uma no final
+const cta = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cta.json'), 'utf8'));
+const full = narration.map((s, i) => ({ ...s, sceneIdx: i }));
+if (!noCta && narration.length) {
+  const mid = (ctaAfter ?? Math.floor(narration.length / 2) - 1) + 1;
+  full.splice(mid, 0, { text: cta.meio.text, hl: cta.meio.hl, cta: 'meio' });
+  full.push({ text: cta.fim.text, hl: cta.fim.hl, cta: 'fim' });
+}
 
 // 1) Narração + palavras com tempo
-let words, audio = null, timeMap = (t) => t, total;
+let words, audio = null, timeMap = (t) => t, total, ctaWindows = [], videoEnd = 0;
 if (!mute) {
-  const n = await narrate(narration, outDir);
+  const n = await narrate(full, outDir);
   audio = n.audio; words = n.words;
   // A cena foi desenhada com tempos aproximados (seg.t0); "estica" o tempo da cena pra cada frase
-  // começar exatamente quando a voz começa a falar ela.
-  const tail = 0.9;
-  const A = [0, ...n.segStarts, n.end + tail];
-  const S = [0, ...narration.map((s) => s.t0), duration];
+  // começar exatamente quando a voz começa a falar ela. As falas de CTA não têm âncora: o plano
+  // anterior continua (mais devagar) enquanto elas são ditas.
+  const tail = 1.2;
+  const A = [0], S = [0];
+  full.forEach((f, k) => { if (f.sceneIdx !== undefined) { A.push(n.segStarts[k]); S.push(narration[f.sceneIdx].t0); } });
+  A.push(n.end + tail); S.push(duration);
+  ctaWindows = full.map((f, k) => f.cta && { kind: f.cta, start: n.segStarts[k],
+    end: Math.max(...words.filter((w) => w.seg === k).map((w) => w.end)) }).filter(Boolean);
+  videoEnd = n.end + tail;
   timeMap = (t) => {
     let i = 0;
     while (i < A.length - 2 && t > A[i + 1]) i++;
@@ -103,7 +119,7 @@ WrapStyle: 2
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: W,Montserrat Thin ExtraBold,104,&H00FFFFFF,&H00FFFFFF,&H00141414,&H64000000,0,0,0,0,100,100,0,0,1,9,3,5,40,40,0,1
-
+${ctaHeader()}
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 `;
@@ -113,6 +129,7 @@ for (let i = 0; i < words.length; i++) {
   const color = w.hl ? '\\c&H1FD2FF&' : '';
   ass += `Dialogue: 0,${ts(w.start)},${ts(Math.max(end, w.start + 0.12))},W,,0,0,0,,{\\pos(540,1180)${color}\\fscx70\\fscy70\\t(0,90,\\fscx108\\fscy108)\\t(90,150,\\fscx100\\fscy100)}${cap(w.word)}\n`;
 }
+ass += ctaEvents(ctaWindows, videoEnd, cta.handle, ts);
 const assFile = path.join(outDir, 'legenda.ass');
 fs.writeFileSync(assFile, ass);
 
