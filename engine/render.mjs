@@ -140,9 +140,21 @@ const final = path.join(outDir, `${sceneName}.mp4`);
 const fontsDir = path.join(ROOT, 'assets', 'fonts');
 const vf = `subtitles=${assFile}:fontsdir=${fontsDir}`;
 const ffArgs = ['-y', '-loglevel', 'error', '-i', raw];
+const music = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'musica.json'), 'utf8'));
+const useMusic = audio && music.ativo && !args.includes('--sem-musica') && fs.existsSync(path.join(ROOT, music.arquivo));
 if (audio) ffArgs.push('-i', audio);
+if (useMusic) ffArgs.push('-stream_loop', '-1', '-i', path.join(ROOT, music.arquivo));
 ffArgs.push('-vf', vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(FPS));
-if (audio) ffArgs.push('-af', 'loudnorm=I=-14:TP=-1.5:LRA=9,apad', '-c:a', 'aac', '-b:a', '192k', '-shortest');
+if (useMusic) {
+  // trilha em loop, baixa sozinha quando a voz fala (sidechain), entra e sai em fade
+  const dur = (total / FPS).toFixed(2), fadeOut = Math.max(0, total / FPS - 2.5).toFixed(2);
+  ffArgs.push('-filter_complex',
+    `[1:a]aresample=44100,apad,asplit=2[v][sc];` +
+    `[2:a]volume=${music.volume},afade=t=in:d=1.5,afade=t=out:st=${fadeOut}:d=2.5[m];` +
+    `[m][sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=400[md];` +
+    `[v][md]amix=inputs=2:duration=first:normalize=0,atrim=0:${dur},loudnorm=I=-14:TP=-1.5:LRA=9[aout]`,
+    '-map', '0:v', '-map', '[aout]', '-c:a', 'aac', '-b:a', '192k', '-t', dur);
+} else if (audio) ffArgs.push('-af', 'loudnorm=I=-14:TP=-1.5:LRA=9,apad', '-c:a', 'aac', '-b:a', '192k', '-shortest');
 ffArgs.push('-movflags', '+faststart', final);
 await new Promise((res, rej) => spawn('ffmpeg', ffArgs, { stdio: 'inherit' }).on('close', (c) => (c ? rej(new Error('ffmpeg ' + c)) : res())));
 // 5) Volume no padrão das redes (-14 LUFS): mede e corrige o ganho se precisar
