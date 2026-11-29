@@ -108,9 +108,9 @@ export async function build(THREE, world) {
   mesh(new THREE.TubeGeometry(curve, 400, 0.045, 6, true), tubeMat, fridge);
 
   const hot = new THREE.Color('#ff5a1f'), cold = new THREE.Color('#33b5ff');
-  const flow = flowParticles(THREE, world, curve, 70, 0.065, (u) => {
-    // quente na serpentina (u ~ 0.05–0.6), frio no evaporador (u ~ 0.65–0.8)
-    const k = smooth((u - 0.55) / 0.12) * (1 - smooth((u - 0.85) / 0.1));
+  const flow = flowParticles(THREE, world, curve, 70, 0.07, (u, p) => {
+    // frio (azul) dentro da geladeira, quente (laranja) na serpentina de trás
+    const k = smooth((p.z - (-D / 2 - 0.05)) / 0.12);
     return hot.clone().lerp(cold, k);
   }, 0.09);
   flow.mesh.material.emissive = new THREE.Color('#222222');
@@ -128,7 +128,7 @@ export async function build(THREE, world) {
   world.pill('GELADEIRA', doorTop, 0.7, 2.6, [-0.75, 1.5, 0.2]);
   world.concept('CALOR', doorTop, 3.0, 5.0, [-0.2, 0.8, 1.2]);
   world.pill('COMPRESSOR', comp, 7.6, 9.2, [0, 0.55, 0]);
-  world.concept('SERPENTINA', fridge, 12.2, 14.3, [0, 3.9, -D / 2]);
+  world.concept('SERPENTINA', fridge, 12.2, 14.3, [0, 3.45, -D / 2 - 0.3]);
 
   const cam = cameraTrack(THREE, world.camera, [
     { t: 0.0, pos: [7, 5.5, 14], look: [-0.5, 1.6, 0] },

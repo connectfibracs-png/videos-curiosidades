@@ -1,18 +1,19 @@
-// Uso: node engine/render.mjs <cena> [--fps 30] [--audio narracao.mp3] [--words words.json] [--preview]
+// Uso: node engine/render.mjs <cena> [--fps 30] [--mute] [--preview]
+// Por padrão gera a narração (ElevenLabs, config/voz.json) e sincroniza cena e legenda com ela.
 // Renderiza a cena 3D quadro a quadro (Chromium headless) -> ffmpeg -> legenda palavra a palavra (ASS).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { narrate } from './tts.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const args = process.argv.slice(2);
-const sceneName = args[0];
+const sceneName = args.find((a, i) => !a.startsWith('--') && !(i > 0 && ['--fps'].includes(args[i - 1])));
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const FPS = Number(opt('--fps', 30));
-const audio = opt('--audio', null);
-const wordsFile = opt('--words', null);
+const mute = args.includes('--mute');
 const preview = args.includes('--preview');
 const outDir = path.join(ROOT, 'out', sceneName);
 fs.mkdirSync(outDir, { recursive: true });
@@ -36,28 +37,24 @@ await page.waitForFunction(() => window.READY === true, null, { timeout: 60000 }
 const duration = await page.evaluate(() => window.DURATION);
 const narration = await page.evaluate(() => window.NARRATION);
 
-// 1) Vídeo sem legenda
-const raw = path.join(outDir, 'raw.mp4');
-const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-  '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', raw], { stdio: ['pipe', 'inherit', 'inherit'] });
-const total = Math.ceil(duration * FPS);
-const t0 = Date.now();
-for (let f = 0; f < total; f++) {
-  const url = await page.evaluate((t) => window.renderAt(t), f / FPS);
-  const buf = Buffer.from(url.split(',')[1], 'base64');
-  if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-  if (f % 30 === 0) process.stdout.write(`\rquadro ${f}/${total}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
-}
-ff.stdin.end();
-await new Promise((r) => ff.on('close', r));
-console.log(`\nrender ok em ${((Date.now() - t0) / 1000).toFixed(0)}s`);
-await browser.close();
-server.close();
-
-// 2) Palavras com tempo: do arquivo (vindo do TTS) ou estimadas pela narração da cena
-let words;
-if (wordsFile) {
-  words = JSON.parse(fs.readFileSync(wordsFile, 'utf8'));
+// 1) Narração + palavras com tempo
+let words, audio = null, timeMap = (t) => t, total;
+if (!mute) {
+  const n = await narrate(narration, outDir);
+  audio = n.audio; words = n.words;
+  // A cena foi desenhada com tempos aproximados (seg.t0); "estica" o tempo da cena pra cada frase
+  // começar exatamente quando a voz começa a falar ela.
+  const tail = 0.9;
+  const A = [0, ...n.segStarts, n.end + tail];
+  const S = [0, ...narration.map((s) => s.t0), duration];
+  timeMap = (t) => {
+    let i = 0;
+    while (i < A.length - 2 && t > A[i + 1]) i++;
+    const x = Math.min(1, Math.max(0, (t - A[i]) / ((A[i + 1] - A[i]) || 1)));
+    return S[i] + (S[i + 1] - S[i]) * x;
+  };
+  total = Math.ceil((n.end + tail) * FPS);
+  console.log(`narração: ${n.end.toFixed(1)}s, ${words.length} palavras, ${(words.length / n.end).toFixed(2)} pal/s`);
 } else {
   words = [];
   for (const seg of narration) {
@@ -72,7 +69,26 @@ if (wordsFile) {
       t += d;
     });
   }
+  total = Math.ceil(duration * FPS);
 }
+
+// 2) Vídeo sem legenda
+const raw = path.join(outDir, 'raw.mp4');
+const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
+  '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', raw], { stdio: ['pipe', 'inherit', 'inherit'] });
+const t0 = Date.now();
+for (let f = 0; f < total; f++) {
+  const url = await page.evaluate((t) => window.renderAt(t), timeMap(f / FPS));
+  const buf = Buffer.from(url.split(',')[1], 'base64');
+  if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+  if (f % 30 === 0) process.stdout.write(`\rquadro ${f}/${total}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
+}
+ff.stdin.end();
+await new Promise((r) => ff.on('close', r));
+console.log(`\nrender ok em ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+await browser.close();
+server.close();
+
 fs.writeFileSync(path.join(outDir, 'words.json'), JSON.stringify(words, null, 1));
 
 // 3) Legenda ASS: uma palavra por vez, centro da tela, pop-in, palavra-chave em amarelo
@@ -107,7 +123,7 @@ const vf = `subtitles=${assFile}:fontsdir=${fontsDir}`;
 const ffArgs = ['-y', '-loglevel', 'error', '-i', raw];
 if (audio) ffArgs.push('-i', audio);
 ffArgs.push('-vf', vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(FPS));
-if (audio) ffArgs.push('-c:a', 'aac', '-b:a', '192k', '-shortest');
+if (audio) ffArgs.push('-af', 'apad', '-c:a', 'aac', '-b:a', '192k', '-shortest');
 ffArgs.push('-movflags', '+faststart', final);
 await new Promise((res, rej) => spawn('ffmpeg', ffArgs, { stdio: 'inherit' }).on('close', (c) => (c ? rej(new Error('ffmpeg ' + c)) : res())));
 console.log('pronto:', final);

@@ -177,7 +177,7 @@ export function flowParticles(THREE, world, curve, count, size, colorAt, speed =
         const s = visible * (0.85 + 0.15 * Math.sin(i * 12.9));
         m4.makeScale(s, s, s).setPosition(p);
         inst.setMatrixAt(i, m4);
-        inst.setColorAt(i, colorAt(u));
+        inst.setColorAt(i, colorAt(u, p));
       }
       inst.instanceMatrix.needsUpdate = true;
       inst.instanceColor.needsUpdate = true;
