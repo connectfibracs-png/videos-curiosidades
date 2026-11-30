@@ -9,7 +9,7 @@ Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 | 002 | 30/11 | 19h | Costela de vaca na estrada de chão | "Ninguém construiu essas ondas. Foram os carros." | vídeo ok |
 | 003 | 01/12 | 19h | Chuveiro elétrico | "Fio ligado na tomada, dentro da água. E sem choque." | vídeo ok |
 | 004 | 02/12 | 19h | Elevador | "Em 1854, um homem mandou cortar a corda. E não caiu." | rascunho |
-| 005 | 03/12 | 12h | Furinho embaixo do cadeado | "Todo cadeado tem. Quase ninguém sabe pra quê." | rascunho |
+| 005 | 03/12 | 12h | Airbag | "Tem uma explosão guardada no seu volante." | rascunho |
 | 006 | 03/12 | 19h | Furinho na tampa da caneta | "Ele não está aí pra tinta. Está aí pra salvar vidas." | rascunho |
 | 007 | 04/12 | 12h | Cartão por aproximação | "Não tem pilha, não tem bateria… e funciona." | rascunho |
 | 008 | 04/12 | 19h | Panela de pressão | "Feijão em 30 minutos. Sem ela, mais de 2 horas." | rascunho |
@@ -32,4 +32,4 @@ Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 
 ## Ideias reserva
 (removido: Melancia sem semente)
-Fechadura e chave · Pipoca · Pão francês · Zíper · Itaipu · Avião (por que fica no ar) · Ar-condicionado · Caixa d'água · Catraca do ônibus · Radar de velocidade · Marca-passo
+Furinho do cadeado (roteiro pronto em reserva-furinho-do-cadeado.md) · Fechadura e chave · Pipoca · Pão francês · Zíper · Itaipu · Avião (por que fica no ar) · Ar-condicionado · Caixa d'água · Catraca do ônibus · Radar de velocidade · Marca-passo
