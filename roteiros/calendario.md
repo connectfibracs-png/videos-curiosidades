@@ -1,25 +1,34 @@
 # Calendário de temas: @timtimportimtim__
 
-Postagem diária às 19h. Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
+Até 02/12: 1 vídeo/dia às 19h. A partir de 03/12: **2 vídeos/dia, 12h e 19h**, ~1min30 cada.
+Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 
-| # | Data | Tema | Gancho | Categoria | Status |
-|---|------|------|--------|-----------|--------|
-| 001 | 29/11 | Geladeira | "Encosta a mão atrás da sua geladeira. Tá quente." | Casa | vídeo ok |
-| 002 | 30/11 | Costela de vaca na estrada de chão | "Ninguém construiu essas ondas. Foram os carros. Um por um." | Brasil | vídeo ok |
-| 003 | 01/12 | Chuveiro elétrico | "A água passa encostada num fio ligado na tomada. E você não leva choque." | Casa | vídeo ok |
-| 004 | 02/12 | Elevador | "Esse cabo arrebentou. E o elevador não caiu um centímetro." | Cidade | rascunho |
-| 005 | 03/12 | Panela de pressão | "Feijão em 30 minutos. Sem ela, mais de 2 horas." | Cozinha | rascunho |
-| 006 | 04/12 | Descarga | "Você aperta um botão e 6 litros somem em segundos." | Casa | rascunho |
-| 007 | 05/12 | Semáforo inteligente | "Esse sinal sabe que tem carro esperando." | Cidade | rascunho |
-| 008 | 06/12 | Pipoca | "Esse milho explodiu de dentro pra fora." | Cozinha | rascunho |
-| 009 | 07/12 | Água da torneira | "Essa água estava num rio barrento." | Cidade | rascunho |
-| 010 | 08/12 | Fechadura e chave | "Essa chave tem 5 segredos escondidos nos dentes." | Casa | rascunho |
-| 011 | 09/12 | Micro-ondas | "Esse prato tá frio. A comida em cima dele tá fervendo." | Cozinha | rascunho |
-| 012 | 10/12 | Pneu | "Seu carro inteiro está apoiado em ar." | Transporte | rascunho |
-| 013 | 11/12 | Pão francês | "Esse pão tem mais ar do que massa." | Cozinha | rascunho |
-| 014 | 12/12 | Zíper | "Duas fileiras de dentinhos e uma pecinha de metal. Só isso." | Objetos | rascunho |
-| 015 | 13/12 | Itaipu | "Esse rio acende a luz da sua casa." | Brasil | vídeo ok |
-| 016 | 14/12 | Avião | "70 toneladas. E fica parado no ar." | Transporte | rascunho |
+| # | Data | Hora | Tema | Gancho | Status |
+|---|------|------|------|--------|--------|
+| 001 | 29/11 | 19h | Geladeira | "Encosta a mão atrás da sua geladeira. Tá quente." | vídeo ok |
+| 002 | 30/11 | 19h | Costela de vaca na estrada de chão | "Ninguém construiu essas ondas. Foram os carros." | vídeo ok |
+| 003 | 01/12 | 19h | Chuveiro elétrico | "Fio ligado na tomada, dentro da água. E sem choque." | vídeo ok |
+| 004 | 02/12 | 19h | Elevador | "Em 1854, um homem mandou cortar a corda. E não caiu." | rascunho |
+| 005 | 03/12 | 12h | Melancia sem semente | "Se ela não tem semente… como plantam?" | rascunho |
+| 006 | 03/12 | 19h | Furinho na tampa da caneta | "Ele não está aí pra tinta. Está aí pra salvar vidas." | rascunho |
+| 007 | 04/12 | 12h | Cartão por aproximação | "Não tem pilha, não tem bateria… e funciona." | rascunho |
+| 008 | 04/12 | 19h | Panela de pressão | "Feijão em 30 minutos. Sem ela, mais de 2 horas." | rascunho |
+| 009 | 05/12 | 12h | Banana é clone | "Toda banana do mercado é um clone." | rascunho |
+| 010 | 05/12 | 19h | Vidro do carro | "Um vira mil pedacinhos. O outro não quebra." | rascunho |
+| 011 | 06/12 | 12h | Furinho na janela do avião | "Sem ele, a janela poderia estourar." | rascunho |
+| 012 | 06/12 | 19h | Descarga | "Você aperta um botão e 6 litros somem em segundos." | rascunho |
+| 013 | 07/12 | 12h | Código de barras | "Como o caixa lê listras pretas?" | rascunho |
+| 014 | 07/12 | 19h | Rastro branco do avião | "Não é fumaça. É uma nuvem que o avião fabrica." | rascunho |
+| 015 | 08/12 | 12h | Fundo da lata de refrigerante | "Se fosse reto, a lata estourava." | rascunho |
+| 016 | 08/12 | 19h | Semáforo inteligente | "Esse sinal sabe que tem carro esperando." | rascunho |
+| 017 | 09/12 | 12h | Fralda | "Um pozinho que segura muitas vezes o próprio peso." | rascunho |
+| 018 | 09/12 | 19h | Café descafeinado | "Como tiram a cafeína de um grão inteiro?" | rascunho |
+| 019 | 10/12 | 12h | Furinho embaixo do cadeado | "Todo cadeado tem. Quase ninguém sabe pra quê." | rascunho |
+| 020 | 10/12 | 19h | Escada rolante | "Pra onde vão os degraus quando somem?" | rascunho |
+| 021 | 11/12 | 12h | Pneu preto | "Os primeiros pneus eram brancos." | rascunho |
+| 022 | 11/12 | 19h | Água da torneira | "Essa água estava num rio barrento." | rascunho |
+| 023 | 12/12 | 12h | Leite em pó | "Como transformam um líquido em pó?" | rascunho |
+| 024 | 12/12 | 19h | Sabão | "Água sozinha não tira gordura. Uma gotinha de sabão tira." | rascunho |
 
 ## Ideias reserva
-Ar-condicionado · Escada rolante · Caixa d'água · Lâmpada LED · Cafeteira · Máquina de lavar · Catraca do ônibus · Radar de velocidade · Cartão por aproximação · Marca-passo
+Micro-ondas · Fechadura e chave · Pipoca · Pão francês · Zíper · Itaipu · Avião (por que fica no ar) · Ar-condicionado · Caixa d'água · Catraca do ônibus · Radar de velocidade · Marca-passo
