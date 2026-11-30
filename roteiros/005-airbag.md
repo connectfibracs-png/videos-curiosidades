@@ -1,6 +1,6 @@
 # 005 — Airbag: "Tem uma explosão guardada no seu volante"
 
-Status: rascunho para aprovação · 1min30 · 03/12 12h · Chamada do meio: depois da frase 8
+Status: aprovado · 1min30 · 03/12 12h · Chamada do meio: depois da frase 8
 
 ## Roteiro
 1. Tem uma pequena **explosão** guardada no volante do seu carro. E ela está ali pra salvar a sua vida.

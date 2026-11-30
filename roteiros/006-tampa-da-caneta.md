@@ -1,6 +1,6 @@
 # 006 — Furinho na tampa da caneta: "Ele está aí pra salvar uma vida"
 
-Status: rascunho para aprovação · 1min30 · 03/12 19h · Chamada do meio: depois da frase 8
+Status: aprovado · 1min30 · 03/12 19h · Chamada do meio: depois da frase 8
 
 ## Roteiro
 1. Esse furinho na tampa da sua caneta não está aí pra tinta. Está aí pra salvar uma **vida**.
