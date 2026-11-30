@@ -235,9 +235,9 @@ export function makeTim(THREE, world, scale = 1) {
   [-0.11, 0.11].forEach((x) => { const e = M(new THREE.SphereGeometry(0.045, 10, 8), dark, head); e.position.set(x, 0.03, 0.27); e.scale.y = 1.3; });
   const smile = M(new THREE.TorusGeometry(0.08, 0.016, 6, 16, Math.PI), dark, head); smile.position.set(0, -0.08, 0.27); smile.rotation.z = Math.PI;
   const nose = M(new THREE.SphereGeometry(0.04, 8, 6), S('#e8a983'), head); nose.position.set(0, -0.01, 0.3);
-  const cap = M(new THREE.SphereGeometry(0.31, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), blue, head); cap.position.y = 0.04;
-  const brim = M(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 16, 1, false, 0, Math.PI), blue, head); brim.position.set(0, 0.06, 0.24); brim.rotation.y = -Math.PI / 2;
-  const gear = new THREE.Group(); gear.position.set(0, 0.2, 0.27); gear.rotation.x = -0.5; head.add(gear);
+  const cap = M(new THREE.SphereGeometry(0.31, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), blue, head); cap.position.y = 0.1; cap.scale.y = 0.85;
+  const brim = M(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 16, 1, false, 0, Math.PI), blue, head); brim.position.set(0, 0.11, 0.25); brim.rotation.y = -Math.PI / 2;
+  const gear = new THREE.Group(); gear.position.set(0, 0.24, 0.25); gear.rotation.x = -0.5; head.add(gear);
   M(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 8), yellow, gear).rotation.x = Math.PI / 2;
   for (let k = 0; k < 8; k++) { const tth = M(new THREE.BoxGeometry(0.035, 0.035, 0.03), yellow, gear); tth.position.set(Math.cos(k * Math.PI / 4) * 0.085, Math.sin(k * Math.PI / 4) * 0.085, 0); }
   const limb = (len, m) => { const p = new THREE.Group(); const l = M(new THREE.CapsuleGeometry(0.08, len, 4, 10), m, p); l.position.y = -len / 2 - 0.04; return p; };
