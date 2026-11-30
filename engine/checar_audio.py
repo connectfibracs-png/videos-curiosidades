@@ -16,7 +16,7 @@ from faster_whisper import WhisperModel
 NUM = {"0": "zero", "1": "um", "2": "dois", "3": "três", "4": "quatro", "5": "cinco", "6": "seis",
        "7": "sete", "8": "oito", "9": "nove", "10": "dez", "13": "treze", "20": "vinte", "40": "quarenta"}
 # Grafias equivalentes que o Whisper costuma alternar
-EQUIV = {"chinchim": "tim tim", "chin chin": "tim tim", "tintin": "tim tim", "tin tin": "tim tim", "pra": "para", "pro": "para o", "tá": "está", "ta": "está", "frostfree": "frost free", "cfc": "c f c"}
+EQUIV = {"chinchim": "tim tim", "chin chin": "tim tim", "tintin": "tim tim", "tin tin": "tim tim", "tintim": "tim tim", "km": "quilômetros", "esse rs": "srs", "s r s": "srs", "pra": "para", "pro": "para o", "tá": "está", "ta": "está", "frostfree": "frost free", "cfc": "c f c"}
 
 
 def norm(txt: str) -> list[str]:
