@@ -9,7 +9,7 @@ Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 | 002 | 30/11 | 19h | Costela de vaca na estrada de chão | "Ninguém construiu essas ondas. Foram os carros." | vídeo ok |
 | 003 | 01/12 | 19h | Chuveiro elétrico | "Fio ligado na tomada, dentro da água. E sem choque." | vídeo ok |
 | 004 | 02/12 | 19h | Elevador | "Em 1854, um homem mandou cortar a corda. E não caiu." | rascunho |
-| 005 | 03/12 | 12h | Melancia sem semente | "Se ela não tem semente… como plantam?" | rascunho |
+| 005 | 03/12 | 12h | Furinho embaixo do cadeado | "Todo cadeado tem. Quase ninguém sabe pra quê." | rascunho |
 | 006 | 03/12 | 19h | Furinho na tampa da caneta | "Ele não está aí pra tinta. Está aí pra salvar vidas." | rascunho |
 | 007 | 04/12 | 12h | Cartão por aproximação | "Não tem pilha, não tem bateria… e funciona." | rascunho |
 | 008 | 04/12 | 19h | Panela de pressão | "Feijão em 30 minutos. Sem ela, mais de 2 horas." | rascunho |
@@ -23,7 +23,7 @@ Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 | 016 | 08/12 | 19h | Semáforo inteligente | "Esse sinal sabe que tem carro esperando." | rascunho |
 | 017 | 09/12 | 12h | Fralda | "Um pozinho que segura muitas vezes o próprio peso." | rascunho |
 | 018 | 09/12 | 19h | Café descafeinado | "Como tiram a cafeína de um grão inteiro?" | rascunho |
-| 019 | 10/12 | 12h | Furinho embaixo do cadeado | "Todo cadeado tem. Quase ninguém sabe pra quê." | rascunho |
+| 019 | 10/12 | 12h | Micro-ondas | "Esse prato tá frio. A comida em cima dele tá fervendo." | rascunho |
 | 020 | 10/12 | 19h | Escada rolante | "Pra onde vão os degraus quando somem?" | rascunho |
 | 021 | 11/12 | 12h | Pneu preto | "Os primeiros pneus eram brancos." | rascunho |
 | 022 | 11/12 | 19h | Água da torneira | "Essa água estava num rio barrento." | rascunho |
@@ -31,4 +31,5 @@ Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 | 024 | 12/12 | 19h | Sabão | "Água sozinha não tira gordura. Uma gotinha de sabão tira." | rascunho |
 
 ## Ideias reserva
-Micro-ondas · Fechadura e chave · Pipoca · Pão francês · Zíper · Itaipu · Avião (por que fica no ar) · Ar-condicionado · Caixa d'água · Catraca do ônibus · Radar de velocidade · Marca-passo
+(removido: Melancia sem semente)
+Fechadura e chave · Pipoca · Pão francês · Zíper · Itaipu · Avião (por que fica no ar) · Ar-condicionado · Caixa d'água · Catraca do ônibus · Radar de velocidade · Marca-passo
