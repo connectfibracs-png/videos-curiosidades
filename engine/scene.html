@@ -15,7 +15,14 @@
 <body>
 <script type="module">
 import * as THREE from 'three';
-import { makeWorld } from '/engine/lib.js';
+import { makeWorld, polish } from '/engine/lib.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const params = new URLSearchParams(location.search);
 const sceneName = params.get('scene');
@@ -33,9 +40,36 @@ document.body.appendChild(renderer.domElement);
 
 await document.fonts.load('40px Mont');
 const world = makeWorld(THREE, W, H);
+polish(THREE, world, RoundedBoxGeometry);
 const mod = await import(`/scenes/${sceneName}.js`);
 const scene = await mod.build(THREE, world);
 
+// Acabamento "polido" (cenas novas exportam fx = true; ?fx=0/1 força)
+const fxParam = params.get('fx');
+// fx: 'env' = luz de estúdio (barato) · 'full' = + sombra de contato (AO) e brilho (bloom), ~8x mais lento
+const fx = fxParam !== null ? ({ '0': false, '1': 'full', env: 'env', full: 'full' }[fxParam]) : (mod.fx === true ? 'env' : mod.fx || false);
+let composer = null;
+if (fx) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  world.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  world.scene.environmentIntensity = mod.fxEnv ?? 0.3;
+  world.scene.traverse((o) => { if (o.isHemisphereLight) o.intensity *= 0.75; });
+  renderer.toneMappingExposure = 0.95;
+}
+if (fx === 'full') {
+  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+  composer = new EffectComposer(renderer, rt);
+  composer.addPass(new RenderPass(world.scene, world.camera));
+  const aoOn = (params.get('ao') ?? '1') === '1';
+  if (aoOn) {
+    const ao = new GTAOPass(world.scene, world.camera, W, H);
+    ao.updateGtaoMaterial({ radius: mod.fxAoRadius ?? 0.6, distanceExponent: 1, thickness: 1, scale: 1, samples: 8 });
+    ao.blendIntensity = mod.fxAo ?? 1.0;
+    composer.addPass(ao);
+  }
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), mod.fxBloom ?? 0.25, 0.4, 1.0));
+  composer.addPass(new OutputPass());
+}
 window.DURATION = scene.duration;
 window.NARRATION = mod.narration || [];
 window.CTA_AFTER = mod.ctaAfter ?? null;
@@ -43,7 +77,11 @@ window.renderAt = (t, hideLabels = false) => {
   scene.update(t);
   world.updateLabels(t);
   if (hideLabels) world.labels.forEach((l) => (l.sprite.visible = false));
-  renderer.render(world.scene, world.camera);
+  if (composer) composer.render(); else renderer.render(world.scene, world.camera);
+  // rótulos numa camada por cima (sem AO/bloom)
+  renderer.autoClear = false; renderer.clearDepth();
+  renderer.render(world.overlay, world.camera);
+  renderer.autoClear = true;
   return renderer.domElement.toDataURL('image/jpeg', 0.93);
 };
 window.READY = true;

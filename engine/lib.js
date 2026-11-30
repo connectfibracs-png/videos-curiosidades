@@ -29,7 +29,9 @@ export function makeWorld(THREE, W, H) {
   scene.add(sun);
 
   const labels = [];
+  const overlay = new THREE.Scene();
   const world = {
+    overlay,
     scene, camera, sun, labels, sky,
     anchorAt(p) { const o = new THREE.Object3D(); o.position.set(...p); scene.add(o); return o; },
     mat: (color, opts = {}) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85, metalness: 0, ...opts }),
@@ -96,7 +98,8 @@ function addLabel(THREE, world, kind, text, anchor, t0, t1, offset) {
   tex.anisotropy = 4;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, fog: false, sizeAttenuation: false }));
   sprite.renderOrder = 999;
-  world.scene.add(sprite);
+  sprite.material.toneMapped = false;
+  world.overlay.add(sprite);
   const l = { sprite, anchor, t0, t1, offset: new THREE.Vector3(...offset), aspect: c.width / c.height,
               baseScale: kind === 'pill' ? 0.05 : 0.085 };
   world.labels.push(l);
@@ -186,4 +189,80 @@ export function flowParticles(THREE, world, curve, count, size, colorAt, speed =
       inst.instanceColor.needsUpdate = true;
     },
   };
+}
+
+// ================= Acabamento: peças arredondadas, sombra de contato, mascote =================
+let _blobTex = null;
+function blobTexture(THREE) {
+  if (_blobTex) return _blobTex;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grd.addColorStop(0, 'rgba(0,0,0,0.55)'); grd.addColorStop(0.55, 'rgba(0,0,0,0.25)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  _blobTex = new THREE.CanvasTexture(c);
+  return _blobTex;
+}
+
+export function polish(THREE, world, RoundedBoxGeometry) {
+  // Caixa com cantos arredondados (cara de brinquedo bem acabado)
+  world.rbox = (w, h, d, r, m, parent = world.scene, x = 0, y = 0, z = 0) => {
+    const b = world.mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)), m, parent);
+    b.position.set(x, y, z); return b;
+  };
+  // Material liso (sem facetas), pra metal, vidro, plástico
+  world.smooth = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0, ...opts });
+  // Sombra de contato suave embaixo de um objeto
+  world.blob = (w, d, parent = world.scene, x = 0, y = 0.01, z = 0, opacity = 1) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: blobTexture(THREE), transparent: true, depthWrite: false, opacity }));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 1; parent.add(m); return m;
+  };
+}
+
+// Mascote "Tim": macacão azul, boné com engrenagem amarela. pose(t, nome) anima.
+export function makeTim(THREE, world, scale = 1) {
+  const g = new THREE.Group(); g.scale.setScalar(scale);
+  const S = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, ...o });
+  const skin = S('#f2c09a'), blue = S('#2f7bf5'), dark = S('#1d2433'), yellow = S('#ffd21f'), white = S('#ffffff'), shoe = S('#3b3b3b');
+  const M = (geo, m, p = g) => { const x = new THREE.Mesh(geo, m); x.castShadow = true; x.receiveShadow = true; p.add(x); return x; };
+  const body = new THREE.Group(); g.add(body);
+  const torso = M(new THREE.CapsuleGeometry(0.28, 0.42, 6, 14), blue, body); torso.position.y = 0.95;
+  const shirt = M(new THREE.CapsuleGeometry(0.285, 0.12, 6, 14), S('#ffffff'), body); shirt.position.y = 1.2;
+  const strapL = M(new THREE.BoxGeometry(0.07, 0.36, 0.03), blue, body); strapL.position.set(-0.13, 1.25, 0.26);
+  const strapR = strapL.clone(); strapR.position.x = 0.13; body.add(strapR);
+  const head = new THREE.Group(); head.position.y = 1.62; body.add(head);
+  M(new THREE.SphereGeometry(0.3, 20, 16), skin, head);
+  [-0.11, 0.11].forEach((x) => { const e = M(new THREE.SphereGeometry(0.045, 10, 8), dark, head); e.position.set(x, 0.03, 0.27); e.scale.y = 1.3; });
+  const smile = M(new THREE.TorusGeometry(0.08, 0.016, 6, 16, Math.PI), dark, head); smile.position.set(0, -0.08, 0.27); smile.rotation.z = Math.PI;
+  const nose = M(new THREE.SphereGeometry(0.04, 8, 6), S('#e8a983'), head); nose.position.set(0, -0.01, 0.3);
+  const cap = M(new THREE.SphereGeometry(0.31, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), blue, head); cap.position.y = 0.04;
+  const brim = M(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 16, 1, false, 0, Math.PI), blue, head); brim.position.set(0, 0.06, 0.24); brim.rotation.y = -Math.PI / 2;
+  const gear = new THREE.Group(); gear.position.set(0, 0.2, 0.27); gear.rotation.x = -0.5; head.add(gear);
+  M(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 8), yellow, gear).rotation.x = Math.PI / 2;
+  for (let k = 0; k < 8; k++) { const tth = M(new THREE.BoxGeometry(0.035, 0.035, 0.03), yellow, gear); tth.position.set(Math.cos(k * Math.PI / 4) * 0.085, Math.sin(k * Math.PI / 4) * 0.085, 0); }
+  const limb = (len, m) => { const p = new THREE.Group(); const l = M(new THREE.CapsuleGeometry(0.08, len, 4, 10), m, p); l.position.y = -len / 2 - 0.04; return p; };
+  const armL = limb(0.42, blue), armR = limb(0.42, blue);
+  armL.position.set(-0.36, 1.32, 0); armR.position.set(0.36, 1.32, 0); body.add(armL, armR);
+  [armL, armR].forEach((a) => { const h = M(new THREE.SphereGeometry(0.09, 10, 8), skin, a); h.position.y = -0.56; });
+  const legL = limb(0.42, dark), legR = limb(0.42, dark);
+  legL.position.set(-0.13, 0.62, 0); legR.position.set(0.13, 0.62, 0); g.add(legL, legR);
+  [legL, legR].forEach((l) => { const s = M(new THREE.BoxGeometry(0.16, 0.09, 0.26), shoe, l); s.position.set(0, -0.57, 0.05); });
+  world.scene.add(g);
+  const tim = {
+    g, head, armL, armR, legL, legR, body,
+    // poses: 'idle' | 'wave' | 'scared' | 'point' | 'cheer' | 'walk' | 'pull'
+    pose(t, name = 'idle', k = 1) {
+      const b = Math.sin(t * 2.2) * 0.02;
+      body.position.y = b; head.rotation.set(0, Math.sin(t * 0.9) * 0.15, 0);
+      armL.rotation.set(0, 0, 0.12); armR.rotation.set(0, 0, -0.12); legL.rotation.set(0, 0, 0); legR.rotation.set(0, 0, 0);
+      if (name === 'wave') { armR.rotation.z = -2.6 + Math.sin(t * 9) * 0.35; head.rotation.z = 0.1; }
+      if (name === 'scared') { armL.rotation.z = 2.5; armR.rotation.z = -2.5; body.position.y = Math.abs(Math.sin(t * 14)) * 0.05; head.rotation.x = -0.15; }
+      if (name === 'point') { armR.rotation.set(-1.4, 0, -0.2); head.rotation.y = -0.3; }
+      if (name === 'cheer') { armL.rotation.z = 2.7 + Math.sin(t * 10) * 0.2; armR.rotation.z = -2.7 - Math.sin(t * 10) * 0.2; body.position.y = Math.abs(Math.sin(t * 7)) * 0.12; }
+      if (name === 'walk') { const s = Math.sin(t * 8); legL.rotation.x = s * 0.5; legR.rotation.x = -s * 0.5; armL.rotation.x = -s * 0.4; armR.rotation.x = s * 0.4; body.position.y = Math.abs(s) * 0.03; }
+      if (name === 'pull') { armL.rotation.set(-1.3, 0, 0); armR.rotation.set(-1.3, 0, 0); body.rotation.x = -0.12 + Math.sin(t * 12) * 0.04; }
+      else body.rotation.x = 0;
+    },
+  };
+  return tim;
 }

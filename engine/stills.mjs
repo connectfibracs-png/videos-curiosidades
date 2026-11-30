@@ -21,17 +21,19 @@ const server = http.createServer((req, res) => {
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 page.on('pageerror', (e) => console.error('[page error]', e.message));
-await page.goto(`http://localhost:${server.address().port}/engine/scene.html?scene=${sceneName}`);
+await page.goto(`http://localhost:${server.address().port}/engine/scene.html?scene=${sceneName}${opt('--fx') ? '&fx=' + opt('--fx') : ''}${opt('--ao') ? '&ao=' + opt('--ao') : ''}`);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 60000 });
 const nar = await page.evaluate(() => window.NARRATION);
 let times;
 if (opt('--times')) times = opt('--times').split(',').map(Number);
 else { const f = Number(opt('--frac', 0.6)); times = nar.map((s) => s.t0 + (s.t1 - s.t0) * f); }
 // Aquece o estado (algumas animações dependem de quadros anteriores só visualmente, não de estado)
+const tStart = Date.now();
 for (let i = 0; i < times.length; i++) {
   const url = await page.evaluate(([t, h]) => window.renderAt(t, h), [times[i], args.includes('--sem-rotulos')]);
   fs.writeFileSync(path.join(outDir, `${String(i).padStart(3, '0')}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
 }
+console.log(`por quadro: ${((Date.now() - tStart) / times.length / 1000).toFixed(2)}s`);
 await browser.close(); server.close();
 const cols = Number(opt('--cols', 6));
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', '1', '-i', path.join(outDir, '%03d.jpg'),
