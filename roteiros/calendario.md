@@ -9,7 +9,7 @@ Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 | 002 | 29/11 | 19h | Costela de vaca na estrada de chão | "Ninguém construiu essas ondas. Foram os carros." | postado |
 | 003 | 30/11 | 19h | Chuveiro elétrico | "Fio ligado na tomada, dentro da água. E sem choque." | postado |
 | 004 | 01/12 | 12h | Elevador | "Em 1854, um homem mandou cortar a corda. E não caiu." | postado |
-| 005 | 02/12 | 12h | Airbag | "Tem uma explosão guardada no seu volante." | vídeo ok |
+| 005 | 02/12 | 12h | Airbag | "Tem uma explosão guardada no seu volante." | postado |
 | 006 | 02/12 | 19h | Furinho na tampa da caneta | "Ele não está aí pra tinta. Está aí pra salvar vidas." | vídeo ok |
 | 007 | 03/12 | 12h | Cartão por aproximação | "Não tem pilha, não tem bateria… e funciona." | rascunho |
 | 008 | 03/12 | 19h | Panela de pressão | "Feijão em 30 minutos. Sem ela, mais de 2 horas." | rascunho |
