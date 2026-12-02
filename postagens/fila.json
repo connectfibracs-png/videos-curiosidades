@@ -4,6 +4,33 @@
   "midia_base": "https://raw.githubusercontent.com/connectfibracs-png/videos-curiosidades/midia/",
   "posts": [
     {
+      "id": "001",
+      "slug": "001-geladeira",
+      "quando": "2026-12-02 11:00",
+      "status": "postado",
+      "link": "https://www.instagram.com/reel/DgXsEOxsHWx/",
+      "obs": "Instagram postado à mão; só Facebook",
+      "fb_link": "https://www.facebook.com/reel/1455498456177928"
+    },
+    {
+      "id": "003",
+      "slug": "003-chuveiro-eletrico",
+      "quando": "2026-12-02 11:00",
+      "status": "postado",
+      "link": "https://www.instagram.com/reel/DgYh7xlPaKl/",
+      "obs": "Instagram postado à mão; só Facebook",
+      "fb_link": "https://www.facebook.com/reel/1691049529155623"
+    },
+    {
+      "id": "004",
+      "slug": "004-elevador",
+      "quando": "2026-12-02 11:00",
+      "status": "postado",
+      "link": "https://www.instagram.com/reel/DgaRmc1tX_M/",
+      "obs": "Instagram postado à mão; só Facebook",
+      "fb_link": "https://www.facebook.com/reel/1862263684927655"
+    },
+    {
       "id": "005",
       "slug": "005-airbag",
       "quando": "2026-12-02 12:00",
