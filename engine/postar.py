@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Publica Reels no Instagram pela Graph API (login unificado, token EAA).
+"""Publica Reels no Instagram e na Pagina do Facebook pela Graph API.
+
+Token: usuario do sistema "robo-postagem" (nunca expira). O token da Pagina
+e obtido em tempo de execucao via /me/accounts e nunca e impresso.
 
 O token NAO fica no codigo nem em variavel: o proxy do ambiente injeta o
 header Authorization nas chamadas a graph.facebook.com.
@@ -24,6 +27,17 @@ API = "https://graph.facebook.com/v23.0"
 TZ = ZoneInfo("America/Sao_Paulo")
 # janela da tarefa agendada: posta se o horario marcado esta entre 3h atras e 20min a frente
 ANTES, DEPOIS = timedelta(hours=3), timedelta(minutes=20)
+
+
+PAGINA = {}
+
+
+def token_pagina(f):
+    if "t" not in PAGINA:
+        for a in api("GET", "me/accounts", {"fields": "id,access_token"})["data"]:
+            if a["id"] == f["fb_page_id"]:
+                PAGINA["t"] = a["access_token"]
+    return PAGINA["t"]
 
 
 def api(metodo, caminho, dados=None):
@@ -82,17 +96,66 @@ def criar_reel(f, p):
     raise RuntimeError("processamento demorou demais")
 
 
-def publicar(f, p):
-    link = ja_no_ar(f, p)
+def fb_ja_no_ar(f, p):
+    inicio = legenda(p)[:50]
+    for v in api("GET", f"{f['fb_page_id']}/videos", {"fields": "description,permalink_url", "limit": 15,
+                                                       "access_token": token_pagina(f)})["data"]:
+        if (v.get("description") or "")[:50] == inicio:
+            return "https://www.facebook.com" + v.get("permalink_url", "")
+    return None
+
+
+def publicar_facebook(f, p):
+    link = fb_ja_no_ar(f, p)
     if link:
-        print(f"[{p['id']}] ja estava no ar: {link}")
-    else:
-        c = criar_reel(f, p)
-        mid = api("POST", f"{f['ig_user_id']}/media_publish", {"creation_id": c})["id"]
-        link = api("GET", mid, {"fields": "permalink"}).get("permalink")
-        print(f"[{p['id']}] PUBLICADO: {link}")
-    p.update(status="postado", link=link, postado_em=datetime.now(TZ).strftime("%Y-%m-%d %H:%M"))
-    salvar(f)
+        print(f"[{p['id']}] Facebook: ja estava no ar: {link}")
+        return link
+    tok = token_pagina(f)
+    vid = api("POST", f"{f['fb_page_id']}/videos", {
+        "file_url": f"{f['midia_base']}{p['slug']}.mp4",
+        "description": legenda(p),
+        "published": "true",
+        "access_token": tok,
+    })["id"]
+    link = f"https://www.facebook.com/reel/{vid}"
+    for _ in range(60):  # ate 10 min
+        time.sleep(10)
+        st = api("GET", vid, {"fields": "status", "access_token": tok}).get("status", {})
+        if st.get("video_status") == "ready":
+            break
+        if st.get("video_status") == "error":
+            raise RuntimeError(f"Facebook: processamento falhou: {st}")
+    print(f"[{p['id']}] Facebook PUBLICADO: {link}")
+    return link
+
+
+def publicar(f, p):
+    erros = []
+    if not p.get("link"):
+        try:
+            link = ja_no_ar(f, p)
+            if link:
+                print(f"[{p['id']}] Instagram: ja estava no ar: {link}")
+            else:
+                c = criar_reel(f, p)
+                mid = api("POST", f"{f['ig_user_id']}/media_publish", {"creation_id": c})["id"]
+                link = api("GET", mid, {"fields": "permalink"}).get("permalink")
+                print(f"[{p['id']}] Instagram PUBLICADO: {link}")
+            p.update(link=link, postado_em=datetime.now(TZ).strftime("%Y-%m-%d %H:%M"))
+            salvar(f)
+        except Exception as e:
+            erros.append(f"Instagram: {e}")
+    if f.get("fb_page_id") and not p.get("fb_link"):
+        try:
+            p["fb_link"] = publicar_facebook(f, p)
+            salvar(f)
+        except Exception as e:
+            erros.append(f"Facebook: {e}")
+    if p.get("link") and (p.get("fb_link") or not f.get("fb_page_id")):
+        p["status"] = "postado"
+        salvar(f)
+    if erros:
+        raise RuntimeError(" | ".join(erros))
 
 
 def achar(f, pid):
@@ -107,7 +170,7 @@ def main():
     f = carregar()
     if acao == "status":
         for p in f["posts"]:
-            print(p["id"], p["quando"], p["status"], p.get("link", ""))
+            print(p["id"], p["quando"], p["status"], p.get("link", ""), p.get("fb_link", ""))
     elif acao == "teste":
         p = achar(f, sys.argv[2])
         c = criar_reel(f, p)
@@ -116,14 +179,20 @@ def main():
         publicar(f, achar(f, sys.argv[2]))
     elif acao == "agora":
         agora = datetime.now(TZ)
-        feitos = 0
+        feitos, falhou = 0, False
         for p in f["posts"]:
             q = datetime.strptime(p["quando"], "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
             if p["status"] == "pendente" and q - DEPOIS <= agora <= q + ANTES:
-                publicar(f, p)
                 feitos += 1
+                try:
+                    publicar(f, p)
+                except Exception as e:
+                    print(f"[{p['id']}] ERRO: {e}")
+                    falhou = True
         if not feitos:
             print(f"nada pra postar agora ({agora:%d/%m %H:%M})")
+        if falhou:
+            sys.exit(1)
     else:
         sys.exit(__doc__)
 
