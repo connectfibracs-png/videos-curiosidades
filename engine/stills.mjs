@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 page.on('pageerror', (e) => console.error('[page error]', e.message));
-await page.goto(`http://localhost:${server.address().port}/engine/scene.html?scene=${sceneName}${opt('--fx') ? '&fx=' + opt('--fx') : ''}${opt('--ao') ? '&ao=' + opt('--ao') : ''}`);
+await page.goto(`http://localhost:${server.address().port}/engine/scene.html?scene=${sceneName}${opt('--fx') ? '&fx=' + opt('--fx') : ''}${opt('--ao') ? '&ao=' + opt('--ao') : ''}${opt('--ss') ? '&ss=' + opt('--ss') : ''}`);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 60000 });
 const nar = await page.evaluate(() => window.NARRATION);
 let times;

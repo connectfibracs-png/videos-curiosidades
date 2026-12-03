@@ -42,6 +42,13 @@ await document.fonts.load('40px Mont');
 const world = makeWorld(THREE, W, H);
 polish(THREE, world, RoundedBoxGeometry);
 const mod = await import(`/scenes/${sceneName}.js`);
+// Acabamento "liso" (cenas novas): supersampling (render maior e reduzido), cantos mais redondos, sombra mais fina
+const SS = Number(params.get('ss') ?? mod.ssaa ?? 1);
+if (SS > 1) renderer.setPixelRatio(SS);
+if (mod.rboxSeg) world.rboxSeg = mod.rboxSeg;
+if (mod.shadowRes) { world.sun.shadow.mapSize.set(mod.shadowRes, mod.shadowRes); }
+const down = document.createElement('canvas'); down.width = W; down.height = H;
+const dctx = down.getContext('2d'); dctx.imageSmoothingEnabled = true; dctx.imageSmoothingQuality = 'high';
 const scene = await mod.build(THREE, world);
 
 // Acabamento "polido" (cenas novas exportam fx = true; ?fx=0/1 força)
@@ -82,6 +89,7 @@ window.renderAt = (t, hideLabels = false) => {
   renderer.autoClear = false; renderer.clearDepth();
   renderer.render(world.overlay, world.camera);
   renderer.autoClear = true;
+  if (SS > 1) { dctx.drawImage(renderer.domElement, 0, 0, W, H); return down.toDataURL('image/jpeg', 0.95); }
   return renderer.domElement.toDataURL('image/jpeg', 0.93);
 };
 window.READY = true;

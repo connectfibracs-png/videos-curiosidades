@@ -207,7 +207,7 @@ function blobTexture(THREE) {
 export function polish(THREE, world, RoundedBoxGeometry) {
   // Caixa com cantos arredondados (cara de brinquedo bem acabado)
   world.rbox = (w, h, d, r, m, parent = world.scene, x = 0, y = 0, z = 0) => {
-    const b = world.mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)), m, parent);
+    const b = world.mesh(new RoundedBoxGeometry(w, h, d, world.rboxSeg || 3, Math.min(r, w / 2, h / 2, d / 2)), m, parent);
     b.position.set(x, y, z); return b;
   };
   // Material liso (sem facetas), pra metal, vidro, plástico
