@@ -11,7 +11,7 @@ Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 | 004 | 01/12 | 12h | Elevador | "Em 1854, um homem mandou cortar a corda. E não caiu." | postado |
 | 005 | 02/12 | 12h | Airbag | "Tem uma explosão guardada no seu volante." | postado |
 | 006 | 02/12 | 19h | Furinho na tampa da caneta | "Ele não está aí pra tinta. Está aí pra salvar vidas." | postado |
-| 007 | 03/12 | 19h | Cartão por aproximação | "Não tem pilha, não tem bateria… e funciona." | vídeo ok |
+| 007 | 03/12 | 19h | Cartão por aproximação | "Não tem pilha, não tem bateria… e funciona." | postado |
 | 008 | 04/12 | 19h | Panela de pressão | "Feijão em 30 minutos. Sem ela, mais de 2 horas." | rascunho |
 | 009 | 05/12 | 19h | Banana é clone | "Toda banana do mercado é um clone." | rascunho |
 | 010 | 06/12 | 19h | Vidro do carro | "Um vira mil pedacinhos. O outro não quebra." | rascunho |
