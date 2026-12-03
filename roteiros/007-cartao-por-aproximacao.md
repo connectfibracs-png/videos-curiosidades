@@ -1,6 +1,6 @@
 # 007 — Cartão por aproximação: "Não tem pilha, não tem bateria… e funciona"
 
-Status: rascunho · 1min30 · 03/12 19h · Chamada do meio: depois da frase 8
+Status: aprovado · 1min30 · 03/12 19h · Chamada do meio: depois da frase 8
 
 ## Roteiro
 1. Esse cartão não tem pilha, não tem bateria, não tem tomada. E mesmo assim, ele conversa com a maquininha.

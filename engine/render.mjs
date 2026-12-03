@@ -1,4 +1,5 @@
 // Uso: node engine/render.mjs <cena> [--fps 30] [--mute] [--preview]
+// Obs.: rode com NODE_USE_ENV_PROXY=1 neste ambiente (o fetch do Node só passa pelo proxy, que injeta a chave da ElevenLabs, com essa variável).
 // Por padrão gera a narração (ElevenLabs, config/voz.json) e sincroniza cena e legenda com ela.
 // Renderiza a cena 3D quadro a quadro (Chromium headless) -> ffmpeg -> legenda palavra a palavra (ASS).
 import http from 'node:http';
