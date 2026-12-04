@@ -1,6 +1,6 @@
 # 008 — Água-viva imortal: "Todo ser vivo nasce, cresce, envelhece e morre. Quase todo."
 
-Status: aguardando aprovação · ~1min30 · 04/12 19h · Chamada do meio: depois da frase 8
+Status: aprovado · ~1min30 · 04/12 19h · Chamada do meio: depois da frase 8
 
 ## Roteiro
 1. Todo ser vivo nasce, cresce, envelhece e morre. Quase todo.
