@@ -12,7 +12,7 @@ Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 | 005 | 02/12 | 12h | Airbag | "Tem uma explosão guardada no seu volante." | postado |
 | 006 | 02/12 | 19h | Furinho na tampa da caneta | "Ele não está aí pra tinta. Está aí pra salvar vidas." | postado |
 | 007 | 03/12 | 19h | Cartão por aproximação | "Não tem pilha, não tem bateria… e funciona." | postado |
-| 008 | 04/12 | 19h | Panela de pressão | "Feijão em 30 minutos. Sem ela, mais de 2 horas." | rascunho |
+| 008 | 04/12 | 19h | Água-viva imortal | "Todo ser vivo nasce, cresce, envelhece e morre. Quase todo." | rascunho |
 | 009 | 05/12 | 19h | Banana é clone | "Toda banana do mercado é um clone." | rascunho |
 | 010 | 06/12 | 19h | Vidro do carro | "Um vira mil pedacinhos. O outro não quebra." | rascunho |
 | 011 | 07/12 | 19h | Furinho na janela do avião | "Sem ele, a janela poderia estourar." | rascunho |
@@ -30,6 +30,9 @@ Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 | 023 | 19/12 | 19h | Leite em pó | "Como transformam um líquido em pó?" | rascunho |
 | 024 | 20/12 | 19h | Sabão | "Água sozinha não tira gordura. Uma gotinha de sabão tira." | rascunho |
 
+## Ideias mirabolantes (prioridade)
+Formiga zumbi · Tardígrado (urso-d'água) · Estrela de nêutrons · Camarão-pistola · Polvo · Raio · Voyager 1
+
 ## Ideias reserva
 (removido: Melancia sem semente)
-Furinho do cadeado (roteiro pronto em reserva-furinho-do-cadeado.md) · Fechadura e chave · Pipoca · Pão francês · Zíper · Itaipu · Avião (por que fica no ar) · Ar-condicionado · Caixa d'água · Catraca do ônibus · Radar de velocidade · Marca-passo
+Panela de pressão (roteiro pronto em reserva-panela-de-pressao.md) · Furinho do cadeado (roteiro pronto em reserva-furinho-do-cadeado.md) · Fechadura e chave · Pipoca · Pão francês · Zíper · Itaipu · Avião (por que fica no ar) · Ar-condicionado · Caixa d'água · Catraca do ônibus · Radar de velocidade · Marca-passo
