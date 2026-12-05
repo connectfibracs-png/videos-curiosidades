@@ -1,6 +1,8 @@
 # Calendário de temas: @timtimportimtim__
 
 1 vídeo/dia às **19h** (02/12 teve 2), ~1min30 cada. Postagem automática no Instagram e no Facebook.
+**Pausa sáb 05/12 e dom 06/12 (créditos da ElevenLabs). Retoma na segunda 07/12, com os temas mirabolantes (1º: Formiga zumbi). As datas abaixo do 009 em diante vão ser refeitas.**
+
 Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 
 | # | Data | Hora | Tema | Gancho | Status |
