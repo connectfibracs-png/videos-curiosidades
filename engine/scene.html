@@ -22,6 +22,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const params = new URLSearchParams(location.search);
@@ -54,7 +55,8 @@ const scene = await mod.build(THREE, world);
 // Acabamento "polido" (cenas novas exportam fx = true; ?fx=0/1 força)
 const fxParam = params.get('fx');
 // fx: 'env' = luz de estúdio (barato) · 'full' = + sombra de contato (AO) e brilho (bloom), ~8x mais lento
-const fx = fxParam !== null ? ({ '0': false, '1': 'full', env: 'env', full: 'full' }[fxParam]) : (mod.fx === true ? 'env' : mod.fx || false);
+// 'cine' = luz de estúdio + brilho + cor de filme, vinheta e grão (sem AO; ~1,3x mais lento)
+const fx = fxParam !== null ? ({ '0': false, '1': 'full', env: 'env', full: 'full', cine: 'cine' }[fxParam]) : (mod.fx === true ? 'env' : mod.fx || false);
 let composer = null;
 if (fx) {
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -77,6 +79,37 @@ if (fx === 'full') {
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), mod.fxBloom ?? 0.25, 0.4, 1.0));
   composer.addPass(new OutputPass());
 }
+// Acabamento cinema: cor de filme (contraste, sombras frias, luzes quentes), vinheta e grão
+let gradePass = null;
+if (fx === 'cine') {
+  const rt = new THREE.WebGLRenderTarget(W * SS, H * SS, { type: THREE.HalfFloatType, samples: SS > 1 ? 0 : 4 });
+  composer = new EffectComposer(renderer, rt);
+  composer.addPass(new RenderPass(world.scene, world.camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), mod.fxBloom ?? 0.3, 0.45, mod.fxBloomThreshold ?? 0.95);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const g = mod.grade || {};
+  gradePass = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uContrast: { value: g.contrast ?? 1.12 }, uSat: { value: g.saturation ?? 1.08 },
+      uShadow: { value: new THREE.Color(g.shadows ?? '#1c3550') }, uHigh: { value: new THREE.Color(g.highlights ?? '#ffe2b8') },
+      uTint: { value: g.tint ?? 0.16 }, uVig: { value: g.vignette ?? 0.42 }, uGrain: { value: g.grain ?? 0.035 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uContrast, uSat, uTint, uVig, uGrain; uniform vec3 uShadow, uHigh; varying vec2 vUv;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime*7.13) * 43758.5453); }
+      void main(){
+        vec3 c = texture2D(tDiffuse, vUv).rgb;
+        float l = dot(c, vec3(0.2126,0.7152,0.0722));
+        c = mix(vec3(l), c, uSat);
+        c = (c - 0.5) * uContrast + 0.5;
+        c = mix(c, c * mix(uShadow*2.0, uHigh*1.15, smoothstep(0.0, 1.0, l)), uTint);
+        vec2 d = vUv - 0.5; d.x *= 0.5625;
+        c *= 1.0 - uVig * smoothstep(0.18, 0.72, length(d));
+        c += (h(vUv * 1000.0) - 0.5) * uGrain;
+        gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+      }`,
+  });
+  composer.addPass(gradePass);
+}
 window.DURATION = scene.duration;
 window.NARRATION = mod.narration || [];
 window.CTA_AFTER = mod.ctaAfter ?? null;
@@ -84,6 +117,7 @@ window.renderAt = (t, hideLabels = false) => {
   scene.update(t);
   world.updateLabels(t);
   if (hideLabels) world.labels.forEach((l) => (l.sprite.visible = false));
+  if (gradePass) gradePass.uniforms.uTime.value = t;
   if (composer) composer.render(); else renderer.render(world.scene, world.camera);
   // rótulos numa camada por cima (sem AO/bloom)
   renderer.autoClear = false; renderer.clearDepth();

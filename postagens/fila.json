@@ -65,6 +65,12 @@
       "link": "https://www.instagram.com/reel/DgiuRLLITgg/",
       "fb_link": "https://www.facebook.com/reel/1129695390067046",
       "postado_em": "2026-12-04 19:00"
+    },
+    {
+      "id": "009",
+      "slug": "009-juliane-koepcke",
+      "quando": "2026-12-07 19:00",
+      "status": "aguardando-video"
     }
   ]
 }

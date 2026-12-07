@@ -1,6 +1,6 @@
 # 009 — Juliane Koepcke: "Você está caindo de 3 mil metros de altura. E vai sobreviver."
 
-Status: aguardando aprovação · ~1min30 · 07/12 19h · Chamada do meio: depois da frase 8
+Status: aprovado · ~1min30 · 07/12 19h · Chamada do meio: depois da frase 8
 Formato novo: história real em "Você é…", estilo situação de sobrevivência.
 
 ## Roteiro
