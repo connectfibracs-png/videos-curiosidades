@@ -1,7 +1,7 @@
 # Calendário de temas: @timtimportimtim__
 
 1 vídeo/dia às **19h** (02/12 teve 2), ~1min30 cada. Postagem automática no Instagram e no Facebook.
-**Pausa sáb 05/12 e dom 06/12 (créditos da ElevenLabs). Retoma na segunda 07/12, com os temas mirabolantes (1º: Formiga zumbi). As datas abaixo do 009 em diante vão ser refeitas.**
+**Pausa de 07/12 a 15/12: os créditos da ElevenLabs acabaram (o plano Starter renova por mês, no dia 16). Retoma na quarta 16/12 com o 009 (Juliane Koepcke), que já está pronto para renderizar.**
 
 Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 
@@ -15,7 +15,7 @@ Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 | 006 | 02/12 | 19h | Furinho na tampa da caneta | "Ele não está aí pra tinta. Está aí pra salvar vidas." | postado |
 | 007 | 03/12 | 19h | Cartão por aproximação | "Não tem pilha, não tem bateria… e funciona." | postado |
 | 008 | 04/12 | 19h | Água-viva imortal | "Todo ser vivo nasce, cresce, envelhece e morre. Quase todo." | postado |
-| 009 | 07/12 | 19h | Juliane Koepcke (história real) | "Você está caindo de 3 mil metros de altura. E vai sobreviver." | roteiro ok |
+| 009 | 16/12 | 19h | Juliane Koepcke (história real) | "Você está caindo de 3 mil metros de altura. E vai sobreviver." | roteiro ok |
 | 010 | 06/12 | 19h | Vidro do carro | "Um vira mil pedacinhos. O outro não quebra." | rascunho |
 | 011 | 07/12 | 19h | Furinho na janela do avião | "Sem ele, a janela poderia estourar." | rascunho |
 | 012 | 08/12 | 19h | Descarga | "Você aperta um botão e 6 litros somem em segundos." | rascunho |
