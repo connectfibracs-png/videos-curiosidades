@@ -2,6 +2,7 @@
 
 1 vídeo/dia às **19h** (02/12 teve 2), ~1min30 cada. Postagem automática no Instagram e no Facebook.
 **Pausa de 07/12 a 15/12 (créditos da ElevenLabs; o plano Starter renova todo dia 16). Retomado em 16/12 com o 009.**
+**Pausa por tempo indeterminado a partir de 17/12 (pedido do usuário). A postagem automática das 18h56 está desligada; religar quando os vídeos voltarem.**
 
 Status: `rascunho` → `roteiro ok` → `vídeo ok` → `postado`
 
